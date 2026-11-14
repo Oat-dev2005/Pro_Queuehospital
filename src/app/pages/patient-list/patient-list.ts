@@ -24,6 +24,8 @@ export class PatientList {
 
   private searchTerm = new BehaviorSubject<string>('');
 
+  joiningPrescriptionId: string | null = null;
+
   constructor(
     private prescriptService: PrescriptService,
     private queueService: QueueService,
@@ -32,15 +34,28 @@ export class PatientList {
   ) {
     this.prescriptions$ = combineLatest([
       this.prescriptService.getPrescriptions(),
+      this.queueService.getQueues(),
       this.searchTerm,
     ]).pipe(
-      map(([prescriptions, search]) =>
-        prescriptions.filter(
-          (p) =>
+      map(([prescriptions, queues, search]) => {
+        // รวบรวม prescriptionId ที่มีคิวแล้ว
+        const queuedPrescriptionIds = new Set(
+          queues.map((q) => q.prescriptionId),
+        );
+
+        return prescriptions.filter((p) => {
+          // ซ่อนใบสั่งยาที่มีคิวแล้ว
+          const notQueued = !queuedPrescriptionIds.has(p.prescriptionId);
+
+          // ค้นหาตามชื่อยาและชื่อแพทย์
+          const FilterSearch =
             p.med_list.toLowerCase().includes(search.toLowerCase()) ||
-            p.doctor_name.toLowerCase().includes(search.toLowerCase()),
-        ),
-      ),
+            p.doctor_name.toLowerCase().includes(search.toLowerCase());
+
+          // แสดงเฉพาะใบสั่งยาที่ชำระเงินแล้วและยังไม่มีคิว
+          return notQueued && p.pay_status === 'ชำระแล้ว' && FilterSearch;
+        });
+      }),
     );
   }
 
@@ -55,30 +70,53 @@ export class PatientList {
     }
   }
 
-  async showQR(prescription: Prescription) {
-    const queue = await this.queueService.getOrCreateQueue(
-      prescription.patientId,
-      prescription.prescriptionId
-    );
+  // เข้าคิวรับยา
+  async AddQueue(prescription: Prescription) {
+    if (this.joiningPrescriptionId) {
+      return;
+    }
 
-    await this.openQrDialog(queue);
+    this.joiningPrescriptionId = prescription.prescriptionId;
+
+    try {
+      // ตรวจสอบคิวเดิมหรือสร้างคิวใหม่
+      const queue = await this.queueService.getOrCreateQueue(
+        prescription.patientId,
+        prescription.prescriptionId,
+      );
+
+      console.log('จัดคิวสำเร็จ:', queue);
+    } catch (error) {
+      console.error('เกิดข้อผิดพลาดในการจัดคิว:', error);
+
+      alert('จัดคิวรับยาไม่สำเร็จ กรุณาลองใหม่');
+    } finally {
+      this.joiningPrescriptionId = null;
+    }
   }
 
-  async openQrDialog(queue: Queue) {
-    const queueUrl =
-    `http://192.168.0.105:4200/queue/${queue.id}`;
+  // async showQR(prescription: Prescription) {
+  //   const queue = await this.queueService.getOrCreateQueue(
+  //     prescription.patientId,
+  //     prescription.prescriptionId,
+  //   );
 
-    const qrImage = await QRCode.toDataURL(queueUrl);
+  //   await this.openQrDialog(queue);
+  // }
 
-    this.dialog.open(QrDialogal, {
-      width: '400px',
-      data: {
-        qrImage,
-        queueNumber: queue.q_order,
-        status: queue.q_status,
-      }
-    });
-    console.log('📌 QR URL =', queueUrl);
-  }
+  // async openQrDialog(queue: Queue) {
+  //   const queueUrl = `http://192.168.1.69:4200/queue/${queue.id}`;
+
+  //   const qrImage = await QRCode.toDataURL(queueUrl);
+
+  //   this.dialog.open(QrDialogal, {
+  //     width: '400px',
+  //     data: {
+  //       qrImage,
+  //       queueNumber: queue.q_order,
+  //       status: queue.q_status,
+  //     },
+  //   });
+  //   console.log('📌 QR URL =', queueUrl);
+  // }
 }
-

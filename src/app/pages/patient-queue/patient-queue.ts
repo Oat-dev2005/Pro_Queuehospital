@@ -14,24 +14,24 @@ export class PatientQueue {
 
   constructor(
     private route: ActivatedRoute,
-    private queueService: QueueService
+    private queueService: QueueService,
   ) {
     const id = this.route.snapshot.paramMap.get('id');
 
-  console.log('🔥 PARAM ID FROM URL =', id); // 👈 เพิ่มตรงนี้
+    console.log('🔥 PARAM ID FROM URL =', id);
 
-  if (id) {
-    this.queueService.getQueue(id).subscribe({
-      next: (data) => {
-        console.log('✅ QUEUE DATA =', data); // 👈 เพิ่มตรงนี้
-        this.queue = data;
-      },
-      error: (err) => {
-        console.log('❌ FIRESTORE ERROR =', err); // 👈 เพิ่มตรงนี้
-      }
-    });
-  } else {
-    console.log('❌ id is null (route problem)');
-  }
+    if (id) {
+      this.queueService.getQueue(id).subscribe({
+        next: (data) => {
+          console.log('✅ QUEUE DATA =', data);
+          this.queue = data;
+        },
+        error: (err) => {
+          console.log('❌ FIRESTORE ERROR =', err);
+        },
+      });
+    } else {
+      console.log('❌ id is null (route problem)');
+    }
   }
 }

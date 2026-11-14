@@ -9,12 +9,14 @@ import { StaffEdit } from './pages/staff-edit/staff-edit';
 import { adminGuard } from './services/admin.guard';
 import { staffGuard } from './services/staff.guard';
 import { PatientQueue } from './pages/patient-queue/patient-queue';
+import { QueuePage } from './pages/queue/queue';
 
 export const routes: Routes = [
   { path: 'login', component: Login },
-  
+
   { path: 'addstaff', component: AddStaff, canActivate: [adminGuard] },
   { path: 'patients', component: PatientList, canActivate: [staffGuard] },
+  { path: 'queues', component: QueuePage, canActivate: [staffGuard] },
   { path: 'info', component: Info, canActivate: [staffGuard] },
   { path: 'patient/:id', component: PatientDetail, canActivate: [staffGuard] },
   { path: 'staffs', component: StaffList, canActivate: [adminGuard] },

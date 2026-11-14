@@ -1,1 +1,106 @@
-<p>queue works!</p>
+<app-header></app-header>
+
+<div class="page">
+  <div class="page-header">
+    <h2>จัดการคิวรับยา</h2>
+    <p>รายการผู้ป่วยที่เข้าสู่ระบบคิวรับยาแล้ว</p>
+  </div>
+
+  <div class="queue-grid">
+    <div class="queue-card" *ngFor="let item of queues$ | async">
+      <!-- ส่วนหัว Card -->
+      <div class="card-header">
+        <div>
+          <h3>คิวหมายเลข {{ item.queue.q_order }}</h3>
+
+          <span class="prescription-id">
+            ใบสั่งยา {{ item.queue.prescriptionId }}
+          </span>
+        </div>
+
+        <span
+          class="status"
+          [class.preparing]="item.queue.q_status === 'กำลังจัดเตรียมยา'"
+          [class.completed]="item.queue.q_status === 'จัดเตรียมยาเสร็จสิ้น'"
+          [class.received]="item.queue.q_status === 'รับยาเรียบร้อย'"
+        >
+          {{ item.queue.q_status }}
+        </span>
+      </div>
+
+      <!-- รายละเอียดผู้ป่วย -->
+      <div class="card-body">
+        <div class="detail-row">
+          <span>ชื่อผู้ป่วย</span>
+          <strong>{{ item.patientName }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>รายการยา</span>
+          <strong>{{ item.medicine }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>แพทย์</span>
+          <strong>{{ item.doctorName }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>หมายเลขคิว</span>
+          <strong>Q{{ item.queue.q_order }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>ห้องรับยา</span>
+          <strong>
+            {{ item.queue.counter || "ยังไม่ได้กำหนด" }}
+          </strong>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <!-- เวลานับถอยหลัง -->
+        <div
+          class="countdown"
+          *ngIf="item.queue.q_status === 'กำลังจัดเตรียมยา'"
+        >
+          <span>เวลาจัดเตรียมยาคงเหลือ</span>
+
+          <h2>{{ getRemainingTime(item.queue) }}</h2>
+
+          <div class="queue-actions">
+            <button class="btn-finish" (click)="finishPrepar(item.queue)">
+              จัดยาเรียบร้อย
+            </button>
+
+            <button class="btn-extend" (click)="addPrepare_med(item.queue)">
+              เพิ่มเวลา +5 นาที
+            </button>
+
+            <button
+              class="qr-button"
+              *ngIf="item.queue.q_status === 'กำลังจัดเตรียมยา'"
+              (click)="showQR(item.queue)"
+            >
+              แสดง QR Code
+            </button>
+          </div>
+        </div>
+
+        <button
+          class="btn-received"
+          *ngIf="item.queue.q_status === 'จัดเตรียมยาเสร็จสิ้น'"
+          (click)="finishReceiving(item.queue)"
+        >
+          รับยาเรียบร้อย
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- กรณีไม่มีคิว -->
+  <div class="empty-state" *ngIf="(queues$ | async)?.length === 0">
+    <h3>ยังไม่มีรายการคิว</h3>
+    <p>เมื่อมีการเข้าคิวรับยา รายการจะแสดงที่หน้านี้</p>
+  </div>
+</div>

@@ -78,7 +78,7 @@ export class AddStaff {
       });
 
       alert('เพิ่มข้อมูลเจ้าหน้าที่สำเร็จ');
-      this.router.navigate(['/staffs']);
+      this.router.navigate(['/login']);
     } catch (error: any) {
       alert(error.message);
     }

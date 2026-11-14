@@ -37,10 +37,23 @@
 
       <div class="button-group" (click)="$event.stopPropagation()">
         <ng-container *ngIf="p.pay_status === 'ชำระแล้ว'">
-          <!-- <button class="confirm">ยืนยัน</button> -->
-          <button class="qr" (click)="showQR(p)">แสดง QR Code</button>
+          <button
+            class="qr"
+            [disabled]="joiningPrescriptionId === p.prescriptionId"
+            (click)="AddQueue(p)"
+          >
+            {{
+              joiningPrescriptionId === p.prescriptionId
+                ? "กำลังเข้าคิว..."
+                : "เข้าคิวรับยา"
+            }}
+          </button>
+          <!-- <button class="qr" (click)="showQR(p)">แสดง QR Code</button> -->
         </ng-container>
       </div>
     </div>
+  </div>
+  <div *ngIf="(prescriptions$ | async)?.length === 0" class="empty-state">
+    ไม่พบรายการใบสั่งยา
   </div>
 </div>

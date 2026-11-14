@@ -1,0 +1,133 @@
+.page {
+  padding: 30px;
+}
+
+.page-header {
+  margin-bottom: 25px;
+
+  h2 {
+    margin-bottom: 5px;
+  }
+
+  p {
+    color: #777;
+  }
+}
+
+.queue-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.queue-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+  transition: 0.2s;
+}
+
+.queue-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #eee;
+
+  h3 {
+    margin: 0 0 5px;
+    color: #2563eb;
+    font-size: 22px;
+  }
+}
+
+.prescription-id {
+  font-size: 13px;
+  color: #777;
+}
+
+.status {
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.preparing {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.completed {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.card-body {
+  padding: 15px 0;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 12px;
+  font-size: 14px;
+
+  span {
+    color: #777;
+  }
+
+  strong {
+    text-align: right;
+    color: #333;
+  }
+}
+
+.card-footer {
+  border-top: 1px solid #eee;
+  padding-top: 15px;
+}
+
+.qr-button {
+  width: 100%;
+  padding: 11px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.qr-button:hover {
+  background: #1d4ed8;
+}
+
+.btn-received {
+  background-color: #16a34a;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.btn-received:hover {
+  background-color: #15803d;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #777;
+}
