@@ -53,7 +53,8 @@ export class PatientList {
             p.doctor_name.toLowerCase().includes(search.toLowerCase());
 
           // แสดงเฉพาะใบสั่งยาที่ชำระเงินแล้วและยังไม่มีคิว
-          return notQueued && p.pay_status === 'ชำระแล้ว' && FilterSearch;
+          // return notQueued && p.pay_status === 'ชำระแล้ว' && FilterSearch;
+          return notQueued && FilterSearch;
         });
       }),
     );

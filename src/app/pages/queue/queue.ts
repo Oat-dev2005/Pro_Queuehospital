@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   Observable,
@@ -8,6 +8,7 @@ import {
   startWith,
   takeUntil,
   Subject,
+  tap,
 } from 'rxjs';
 
 import { Header } from '../../components/header/header';
@@ -36,7 +37,7 @@ interface QueueCard {
   templateUrl: './queue.html',
   styleUrl: './queue.scss',
 })
-export class QueuePage {
+export class QueuePage implements OnDestroy {
   queues$!: Observable<QueueCard[]>;
   queuesSnapshot: Queue[] = [];
   t_now = Date.now();
@@ -79,7 +80,14 @@ export class QueuePage {
             };
           });
       }),
+      tap((items) => {
+        this.queuesSnapshot = items.map((item) => item.queue);
+      }),
     );
+  }
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   // แสดง QR Code ของคิว

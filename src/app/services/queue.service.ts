@@ -13,6 +13,7 @@ import {
   where,
   runTransaction,
   Timestamp,
+  serverTimestamp,
 } from '@angular/fire/firestore';
 
 import { firstValueFrom, Observable } from 'rxjs';
@@ -89,19 +90,83 @@ export class QueueService {
     });
   }
 
+  // async createQueue(patientId: string, prescriptionId: string) {
+  //   const order = await this.getNextQueueOrder();
+  //   const prepare_med = 5;
+
+  //   return this.addQueue({
+  //     patientId,
+  //     prescriptionId,
+  //     q_order: order,
+  //     q_status: 'กำลังจัดเตรียมยา',
+  //     counter: '',
+  //     service_date: Timestamp.now(),
+  //     prepare_med,
+  //     prepareUntil: Timestamp.fromMillis(Date.now() + prepare_med * 60 * 1000),
+  //   });
+  // }
+
   async createQueue(patientId: string, prescriptionId: string) {
-    const order = await this.getNextQueueOrder();
+    const serviceDate = Timestamp.now();
+
+    // แปลงวันที่เป็น YYYY-MM-DD ตามเวลาไทย
+    const dateId = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Bangkok',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(serviceDate.toDate());
+
+    const counterRef = doc(this.firestore, 'queue_counter', dateId);
     const prepare_med = 5;
 
-    return this.addQueue({
-      patientId,
-      prescriptionId,
-      q_order: order,
-      q_status: 'กำลังจัดเตรียมยา',
-      counter: '',
-      service_date: Timestamp.now(),
-      prepare_med,
-      prepareUntil: Timestamp.fromMillis(Date.now() + prepare_med * 60 * 1000),
+    return runTransaction(this.firestore, async (transaction) => {
+      const counterSnap = await transaction.get(counterRef);
+
+      const lastQueue = counterSnap.exists()
+        ? (counterSnap.data()['lastQueue'] ?? 0)
+        : 0;
+
+      const nextQueue = lastQueue + 1;
+      const queueId = String(nextQueue).padStart(4, '0');
+      // const queueRef = doc(
+      //   collection(this.firestore, 'queue', `${dateId}_${queueId}`),
+      // );
+      const queueRef = doc(this.firestore, 'queue', `${dateId}_${queueId}`);
+
+      // บันทึกเลขคิวล่าสุดของวันนั้น
+      transaction.set(counterRef, {
+        lastQueue: nextQueue,
+        updatedAt: Timestamp.now(),
+      });
+
+      // สร้างคิวใหม่
+      transaction.set(queueRef, {
+        patientId,
+        prescriptionId,
+        q_order: nextQueue,
+        q_status: 'กำลังจัดเตรียมยา',
+        counter: '',
+        service_date: serviceDate,
+        prepare_med,
+        prepareUntil: Timestamp.fromMillis(
+          serviceDate.toMillis() + prepare_med * 60 * 1000,
+        ),
+      });
+
+      return {
+        id: queueRef.id,
+        patientId,
+        prescriptionId,
+        q_order: nextQueue,
+        q_status: 'กำลังจัดเตรียมยา',
+        counter: '',
+        service_date: serviceDate,
+        prepare_med,
+        prepareUntil: Timestamp.fromMillis(
+          serviceDate.toMillis() + prepare_med * 60 * 1000,
+        ),
+      } as Queue;
     });
   }
 
@@ -115,27 +180,27 @@ export class QueueService {
     }) as Observable<Queue[]>;
   }
 
-  async getNextQueueOrder(): Promise<number> {
-    const counterRef = doc(this.firestore, 'queue_counter', 'current');
+  // async getNextQueueOrder(): Promise<number> {
+  //   const counterRef = doc(this.firestore, 'queue_counter', 'current');
 
-    return runTransaction(this.firestore, async (transaction) => {
-      const counterDoc = await transaction.get(counterRef);
+  //   return runTransaction(this.firestore, async (transaction) => {
+  //     const counterDoc = await transaction.get(counterRef);
 
-      if (!counterDoc.exists()) {
-        throw new Error('Queue Counter ไม่พบ');
-      }
+  //     if (!counterDoc.exists()) {
+  //       throw new Error('Queue Counter ไม่พบ');
+  //     }
 
-      const data = counterDoc.data();
+  //     const data = counterDoc.data();
 
-      const nextQueue = (data['lastQueue'] ?? 0) + 1;
+  //     const nextQueue = (data['lastQueue'] ?? 0) + 1;
 
-      transaction.update(counterRef, {
-        lastQueue: nextQueue,
-      });
+  //     transaction.update(counterRef, {
+  //       lastQueue: nextQueue,
+  //     });
 
-      return nextQueue;
-    });
-  }
+  //     return nextQueue;
+  //   });
+  // }
 
   async getOrCreateQueue(
     patientId: string,
