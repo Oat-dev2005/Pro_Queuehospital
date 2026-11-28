@@ -1,9 +1,35 @@
-<h2>QR Code ของคุณ</h2>
+<section class="ticket-dialog" aria-labelledby="ticket-title">
+  <header class="ticket-header">
+    <div class="header-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        <path
+          d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"
+        />
+      </svg>
+    </div>
 
-<img [src]="data.qrImage">
+    <div>
+      <h2 id="ticket-title">บัตรคิวรับยา</h2>
+      <p class="header-subtitle">สแกน QR Code เพื่อติดตามสถานะคิว</p>
+    </div>
+  </header>
 
-<p>หมายเลขคิว : {{ data.queueNumber }}</p>
+  <!-- Queue Number -->
+  <div class="queue-number-panel">
+    <span class="queue-label">หมายเลขคิวของคุณ</span>
 
-<p>สถานะ : กำลังจัดเตรียมยา</p>
+    <strong class="queue-number">
+      {{ data.queueNumber }}
+    </strong>
 
-<p>โปรดแสดง QR Code นี้เมื่อรับยา</p>
+    <!-- QR Code -->
+    <div class="qr-section">
+      <p class="qr-instruction">กรุณาสแกน QR Code เพื่อรับบัตรคิว</p>
+      <div class="qr-frame">
+        <img [src]="data.qrImage" alt="QR Code สำหรับตรวจสอบสถานะคิวรับยา" />
+      </div>
+
+      <p class="qr-caption">โปรดแสดงบัตรคิวนี้แก่เจ้าหน้าที่เมื่อมารับยา</p>
+    </div>
+  </div>
+</section>

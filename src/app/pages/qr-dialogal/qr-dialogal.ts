@@ -8,12 +8,12 @@ import { MAT_DIALOG_DATA } from '@angular/material/dialog';
   styleUrl: './qr-dialogal.scss',
 })
 export class QrDialogal {
-constructor(
+  constructor(
     @Inject(MAT_DIALOG_DATA)
     public data: {
       qrImage: string;
       queueNumber: number;
-    }
+      status?: string;
+    },
   ) {}
-
 }

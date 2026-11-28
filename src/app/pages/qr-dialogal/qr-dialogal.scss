@@ -1,0 +1,150 @@
+:host {
+  display: block;
+  color: #172b4d;
+}
+
+.ticket-dialog {
+  padding: 28px 28px 22px;
+  text-align: center;
+  background: #fff;
+}
+
+.ticket-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+  text-align: left;
+}
+
+.header-icon {
+  display: grid;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 14px;
+  background: #eaf4ff;
+
+  svg {
+    width: 24px;
+    height: 24px;
+    fill: #107334;
+  }
+}
+
+.ticket-header h2 {
+  margin: 0;
+  color: #172b4d;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.header-subtitle {
+  margin: 4px 0 0;
+  color: #718096;
+  font-size: 14px;
+}
+
+.queue-number-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 16px 6px;
+  border: 1px solid #dcecff;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #f4f9ff 0%, #edf6ff 100%);
+}
+
+.queue-label {
+  color: #5c718b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.queue-number {
+  margin: 24px 0 10px;
+  color: #1565c0;
+  font-size: clamp(48px, 14vw, 64px);
+  font-weight: 800;
+  letter-spacing: 2px;
+  line-height: 0.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.qr-section {
+  padding: 24px 0 20px;
+}
+
+.qr-frame {
+  display: grid;
+  width: 200px;
+  height: 200px;
+  margin: 0 auto;
+  place-items: center;
+  border: 1px solid #e7edf4;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgb(31 65 104 / 7%);
+
+  img {
+    display: block;
+    width: 192px;
+    height: 192px;
+    object-fit: contain;
+  }
+}
+
+.qr-instruction {
+  margin: 0px 0 24px;
+  color: #263b53;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.qr-caption {
+  margin: 10px 0 0;
+  color: #8795a7;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ticket-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 15px;
+  border-top: 1px dashed #d9e2ec;
+  color: #66788a;
+  font-size: 11px;
+  line-height: 1.5;
+
+  svg {
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    fill: #27936b;
+  }
+}
+
+@media (max-width: 420px) {
+  .ticket-dialog {
+    padding: 22px 18px 18px;
+  }
+
+  .ticket-header {
+    margin-bottom: 18px;
+  }
+
+  .qr-frame {
+    width: 180px;
+    height: 180px;
+
+    img {
+      width: 160px;
+      height: 160px;
+    }
+  }
+}

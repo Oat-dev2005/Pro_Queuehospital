@@ -1,13 +1,126 @@
-<div *ngIf="queue; else loading">
+<main class="patient-page">
+  <section class="queue-card" aria-labelledby="page-title">
+    <header class="page-header">
+      <div class="brand-mark">
+        <img
+          src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/MED_logo1.png/500px-MED_logo1.png"
+          alt="MED Logo"
+        />
+      </div>
 
-  <h2>คิวของคุณ</h2>
+      <div class="header-copy">
+        <h1 id="page-title">หมายเลขคิวของคุณ</h1>
 
-  <p>เลขคิว: {{ queue.q_order }}</p>
-  <p>สถานะ: {{ queue.q_status }}</p>
-  <p>ห้อง: {{ queue.counter }}</p>
+        <strong class="header-queue-number">
+          {{ queue?.q_order | number: "3.0-0" }}
+        </strong>
 
-</div>
+        <p>ติดตามสถานะการจัดเตรียมยาได้ที่นี่</p>
+      </div>
+    </header>
 
-<ng-template #loading>
-  <p>กำลังโหลดข้อมูลคิว...</p>
-</ng-template>
+    <!-- Loading -->
+    <section *ngIf="loading" class="message-state" aria-live="polite">
+      <span class="loader"></span>
+      <h2>กำลังโหลดข้อมูลคิว</h2>
+      <p>กรุณารอสักครู่...</p>
+    </section>
+
+    <!-- Error -->
+    <section
+      *ngIf="!loading && errorMessage"
+      class="message-state error-state"
+      role="alert"
+    >
+      <div class="message-icon">!</div>
+      <h2>ไม่พบข้อมูลคิว</h2>
+      <p>{{ errorMessage }}</p>
+    </section>
+
+    <ng-container *ngIf="!loading && queue as currentQueue">
+      <!-- Real-time countdown -->
+      <section class="queue-number-panel" aria-label="เวลาจัดเตรียมยาโดยประมาณ">
+        <div class="estimate-heading">
+          <span class="estimate-icon">◷</span>
+          <span class="queue-label"> เวลาจัดเตรียมยาโดยประมาณ </span>
+        </div>
+
+        <strong class="prepare-duration">
+          <ng-container
+            *ngIf="
+              currentQueue.q_status === 'กำลังจัดเตรียมยา';
+              else finishedTime
+            "
+          >
+            {{ getRemainingTime(currentQueue) }}
+            <span>นาที</span>
+          </ng-container>
+
+          <ng-template #finishedTime>
+            <span class="finished-label">
+              {{
+                currentQueue.q_status === "จัดเตรียมยาเสร็จสิ้น"
+                  ? "จัดเตรียมยาเสร็จแล้ว"
+                  : "รับยาเรียบร้อย"
+              }}
+            </span>
+          </ng-template>
+        </strong>
+
+        <div class="finish-time">
+          <span class="finish-time-label"> คาดว่าจะจัดยาเสร็จสิ้นเวลา </span>
+
+          <strong>
+            {{
+              currentQueue.prepareUntil
+                ? (currentQueue.prepareUntil.toDate() | date: "HH:mm น.")
+                : "-"
+            }}
+          </strong>
+        </div>
+      </section>
+
+      <!-- Current status -->
+      <section class="status-panel" [ngClass]="statusClass" aria-live="polite">
+        <div class="status-heading">
+          <span class="status-indicator"></span>
+          <span>สถานะปัจจุบัน</span>
+        </div>
+
+        <h2>{{ currentQueue.q_status }}</h2>
+        <p>{{ statusDescription }}</p>
+      </section>
+
+      <!-- Queue details -->
+      <section class="details-grid" aria-label="รายละเอียดคิว">
+        <div class="detail-item">
+          <span class="detail-label">ช่องรับยา</span>
+          <strong>
+            {{ currentQueue.counter || "รอเจ้าหน้าที่เรียก" }}
+          </strong>
+        </div>
+
+        <div class="detail-item">
+          <span class="detail-label">เวลาที่ออกคิว</span>
+          <strong>
+            {{
+              currentQueue.service_date
+                ? (currentQueue.service_date.toDate() | date: "HH:mm น.")
+                : "-"
+            }}
+          </strong>
+        </div>
+      </section>
+    </ng-container>
+
+    <footer class="page-footer">
+      <svg viewBox="0 0 24 24">
+        <path
+          d="M12 2 4 5v6c0 5.1 3.4 9.7 8 11 4.6-1.3 8-5.9 8-11V5l-8-3Zm-1.1 13.8-3.2-3.2 1.4-1.4 1.8 1.8 4.1-4.1 1.4 1.4-5.5 5.5Z"
+        />
+      </svg>
+
+      <span> กรุณาเก็บ QR Code นี้ไว้ เพื่อตรวจสอบสถานะคิวอีกครั้ง </span>
+    </footer>
+  </section>
+</main>
